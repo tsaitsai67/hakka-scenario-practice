@@ -1,0 +1,16 @@
+{
+  "name": "hakka-scenario-practice",
+  "version": "1.0.0",
+  "description": "客語情境對話練習網 - Node.js、Express 與 Tailwind CSS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
