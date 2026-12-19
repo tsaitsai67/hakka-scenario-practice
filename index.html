@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="透過生活情境、客語示範音檔、語音練習與小測驗，輕鬆學習客語。" />
+  <title>客語情境對話練習網</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, "Noto Sans TC", sans-serif; }
+    .panel { box-shadow: 0 10px 35px rgba(15, 70, 70, .07); }
+    .speech-active { animation: pulse 1.2s infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(13,148,136,.15); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="bg-gradient-to-r from-teal-800 to-emerald-700 text-white">
+    <div class="max-w-6xl mx-auto px-5 py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+      <div>
+        <p class="text-teal-100 text-sm tracking-widest">HAKKA · LEARN · SPEAK</p>
+        <h1 class="text-3xl md:text-4xl font-bold mt-2">客語情境對話練習網</h1>
+        <p class="text-teal-50 mt-3">從生活情境開始，聽得懂、開口說、每天進步一點。</p>
+      </div>
+      <div class="bg-white/10 rounded-2xl p-4 min-w-44">
+        <label for="learner" class="text-sm text-teal-100">學習者暱稱</label>
+        <input id="learner" class="mt-1 w-full bg-white text-slate-800 rounded-lg px-3 py-2 outline-none" placeholder="輸入暱稱" maxlength="40" />
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 py-8">
+    <nav class="flex flex-wrap gap-2 mb-7" aria-label="主要功能">
+      <button class="tab rounded-full px-5 py-2 bg-teal-700 text-white" data-tab="practice">情境練習</button>
+      <button class="tab rounded-full px-5 py-2 bg-white text-slate-600 border" data-tab="quiz">單元小測驗</button>
+      <button class="tab rounded-full px-5 py-2 bg-white text-slate-600 border" data-tab="records">學習紀錄</button>
+      <button class="tab rounded-full px-5 py-2 bg-white text-slate-600 border" data-tab="rank">排行榜</button>
+    </nav>
+
+    <section id="practice" class="view grid lg:grid-cols-[300px_1fr] gap-6">
+      <aside class="panel bg-white rounded-2xl p-5">
+        <h2 class="text-lg font-bold">選擇練習情境</h2>
+        <p class="text-sm text-slate-500 mt-1">依照生活主題選擇對話。</p>
+        <div id="scenario-list" class="mt-4 space-y-3"><p class="text-slate-400">情境載入中…</p></div>
+        <div class="mt-6 border-t pt-4">
+          <h3 class="font-semibold">今日學習目標</h3>
+          <p class="text-sm text-slate-500 mt-1">聽一段示範、練習一句客語，再完成小測驗。</p>
+          <div class="mt-3 h-2 rounded-full bg-slate-100 overflow-hidden"><div id="progress" class="h-full bg-teal-500 w-0 transition-all"></div></div>
+          <p id="progress-label" class="text-xs text-slate-500 mt-2">完成 0 / 3 項</p>
+        </div>
+      </aside>
+
+      <div class="panel bg-white rounded-2xl p-6 md:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span id="scenario-level" class="text-xs font-semibold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">初級</span>
+            <h2 id="scenario-title" class="text-2xl font-bold mt-3">請選擇一個情境</h2>
+            <p id="scenario-desc" class="text-slate-500 mt-1">開始你的客語學習旅程。</p>
+          </div>
+          <button id="toggle-translation" class="border rounded-lg px-3 py-2 text-sm hover:bg-slate-50">隱藏華語提示</button>
+        </div>
+        <div id="dialogue" class="mt-6 space-y-4"></div>
+        <div id="vocabulary" class="mt-6 flex flex-wrap gap-2"></div>
+        <div class="mt-7 border-t pt-6">
+          <h3 class="font-semibold">口說練習</h3>
+          <p class="text-sm text-slate-500 mt-1">選擇一句對話，播放示範或使用瀏覽器語音辨識練習。</p>
+          <div class="flex flex-wrap gap-3 mt-4">
+            <button id="play-demo" class="rounded-xl bg-teal-700 text-white px-4 py-3 hover:bg-teal-800">🔊 播放客語示範</button>
+            <button id="record-btn" class="rounded-xl bg-rose-600 text-white px-4 py-3 hover:bg-rose-700">🎙️ 開始語音練習</button>
+            <button id="stop-btn" class="rounded-xl border px-4 py-3 hover:bg-slate-50" disabled>停止辨識</button>
+          </div>
+          <p id="speech-status" class="text-sm mt-3 text-slate-500">語音辨識支援度依瀏覽器而異；建議使用 Chrome，並允許麥克風權限。</p>
+          <div class="mt-4 bg-slate-50 rounded-xl p-4">
+            <p class="text-xs text-slate-500">辨識結果</p>
+            <p id="transcript" class="mt-2 min-h-6">尚未開始練習</p>
+          </div>
+          <button id="save-practice" class="mt-4 rounded-xl bg-emerald-700 text-white px-5 py-3 hover:bg-emerald-800">儲存本次練習紀錄</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" class="view hidden panel bg-white rounded-2xl p-6 md:p-8">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div><h2 class="text-2xl font-bold">單元小測驗</h2><p class="text-slate-500 mt-1">看看你記住多少常用客語。</p></div>
+        <button id="submit-quiz" class="bg-teal-700 text-white rounded-xl px-5 py-3">提交答案</button>
+      </div>
+      <div id="quiz-content" class="mt-6 space-y-6">題目載入中…</div>
+      <p id="quiz-result" class="mt-6 text-xl font-bold text-teal-700"></p>
+    </section>
+
+    <section id="records" class="view hidden panel bg-white rounded-2xl p-6 md:p-8">
+      <h2 class="text-2xl font-bold">學習紀錄</h2>
+      <p class="text-slate-500 mt-1">查看近期練習與測驗成績。</p>
+      <div id="record-list" class="mt-6">載入中…</div>
+    </section>
+
+    <section id="rank" class="view hidden panel bg-white rounded-2xl p-6 md:p-8">
+      <h2 class="text-2xl font-bold">學習排行榜</h2>
+      <p class="text-slate-500 mt-1">依累積練習分數排序。此示範版資料存於伺服器記憶體。</p>
+      <div id="rank-list" class="mt-6">載入中…</div>
+    </section>
+  </main>
+
+  <footer class="text-center text-sm text-slate-400 px-5 py-8">客語情境對話練習網 · 學習內容為示範資料，語音辨識與發音評分仍可持續擴充。</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let scenarios = [], activeScenario = null, transcript = "", recognition = null, completed = new Set(), showTranslation = true;
+const learnerInput = $("learner");
+learnerInput.value = localStorage.getItem("hakkaLearner") || "";
+learnerInput.addEventListener("change", () => localStorage.setItem("hakkaLearner", learnerInput.value.trim()));
+
+async function api(url, options = {}) {
+  const response = await fetch(url, { headers: { "Content-Type": "application/json" }, ...options });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "服務暫時無法使用");
+  return data;
+}
+function learner() { return learnerInput.value.trim() || "學習者"; }
+function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
+
+async function loadScenarios() {
+  scenarios = await api("/api/scenarios");
+  $("scenario-list").innerHTML = scenarios.map(s => `
+    <button class="scenario-btn w-full text-left rounded-xl border p-3 hover:border-teal-500 hover:bg-teal-50" data-id="${s.id}">
+      <span class="block font-semibold">${escapeHtml(s.title)}</span><span class="text-xs text-slate-500">${escapeHtml(s.category)} · ${s.level}</span>
+    </button>`).join("");
+  document.querySelectorAll(".scenario-btn").forEach(btn => btn.addEventListener("click", () => selectScenario(btn.dataset.id)));
+  selectScenario(scenarios[0].id);
+}
+function selectScenario(id) {
+  activeScenario = scenarios.find(s => s.id === id);
+  $("scenario-title").textContent = activeScenario.title;
+  $("scenario-desc").textContent = activeScenario.description;
+  $("scenario-level").textContent = activeScenario.level;
+  $("dialogue").innerHTML = activeScenario.turns.map((t, i) => `
+    <article class="rounded-xl ${t.speaker === "學習者" ? "bg-teal-50 border border-teal-100 ml-0 md:ml-10" : "bg-slate-50"} p-4">
+      <div class="flex justify-between gap-3 items-center"><span class="text-xs font-bold text-teal-700">${escapeHtml(t.speaker)}</span><button class="play-line text-sm text-teal-700" data-index="${i}">▶ 聽示範</button></div>
+      <p class="text-lg font-semibold mt-2">${escapeHtml(t.hakka)}</p>
+      <p class="text-sm text-slate-500 mt-1 translation">${showTranslation ? escapeHtml(t.mandarin) + " · " + escapeHtml(t.roman) : ""}</p>
+    </article>`).join("");
+  $("vocabulary").innerHTML = activeScenario.vocabulary.map(v => `<span class="bg-amber-50 text-amber-800 border border-amber-100 rounded-full px-3 py-2 text-sm">${escapeHtml(v)}</span>`).join("");
+  document.querySelectorAll(".play-line").forEach(b => b.addEventListener("click", () => speak(activeScenario.turns[Number(b.dataset.index)].hakka)));
+  document.querySelectorAll(".scenario-btn").forEach(b => b.classList.toggle("border-teal-500", b.dataset.id === id));
+}
+function speak(text) {
+  if (!("speechSynthesis" in window)) { $("speech-status").textContent = "此瀏覽器不支援語音播放。"; return; }
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "zh-TW"; utterance.rate = 0.85;
+  utterance.onend = () => $("speech-status").textContent = "示範播放完成。注意：系統語音未必是標準客語發音。";
+  speechSynthesis.speak(utterance);
+}
+$("play-demo").addEventListener("click", () => speak(activeScenario.turns[0].hakka));
+$("toggle-translation").addEventListener("click", () => {
+  showTranslation = !showTranslation; $("toggle-translation").textContent = showTranslation ? "隱藏華語提示" : "顯示華語提示"; selectScenario(activeScenario.id);
+});
+$("record-btn").addEventListener("click", () => {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) { $("speech-status").textContent = "目前瀏覽器不支援語音辨識，請改用 Chrome，或手動練習後儲存紀錄。"; return; }
+  recognition = new SpeechRecognition(); recognition.lang = "zh-TW"; recognition.interimResults = true; recognition.continuous = false;
+  $("record-btn").disabled = true; $("stop-btn").disabled = false; $("record-btn").classList.add("speech-active");
+  $("speech-status").textContent = "正在聆聽，請對著麥克風說話…";
+  recognition.onresult = e => { transcript = Array.from(e.results).map(r => r[0].transcript).join(""); $("transcript").textContent = transcript; };
+  recognition.onerror = e => $("speech-status").textContent = "辨識發生問題：" + e.error + "。請檢查麥克風權限。";
+  recognition.onend = () => { $("record-btn").disabled = false; $("stop-btn").disabled = true; $("record-btn").classList.remove("speech-active"); $("speech-status").textContent = "辨識結束。請檢視辨識文字，再儲存練習紀錄。"; };
+  recognition.start();
+});
+$("stop-btn").addEventListener("click", () => recognition && recognition.stop());
+$("save-practice").addEventListener("click", async () => {
+  if (!activeScenario) return;
+  try {
+    await api("/api/records", { method: "POST", body: JSON.stringify({ learner: learner(), scenarioId: activeScenario.id, transcript, score: transcript ? 70 : 50, mode: "speaking" }) });
+    completed.add("practice"); updateProgress(); $("speech-status").textContent = "練習紀錄已儲存！";
+  } catch (e) { $("speech-status").textContent = e.message; }
+});
+function updateProgress() {
+  $("progress").style.width = (completed.size / 3 * 100) + "%";
+  $("progress-label").textContent = `完成 ${completed.size} / 3 項`;
+}
+async function loadQuiz() {
+  const questions = await api("/api/quiz");
+  $("quiz-content").innerHTML = questions.map(q => `<fieldset class="border rounded-xl p-4"><legend class="font-semibold px-2">${q.id + 1}. ${escapeHtml(q.q)}</legend>${q.options.map((o, i) => `<label class="flex gap-2 items-center mt-3 cursor-pointer"><input type="radio" name="q${q.id}" value="${i}" />${escapeHtml(o)}</label>`).join("")}</fieldset>`).join("");
+  $("submit-quiz").onclick = async () => {
+    const answers = questions.map(q => { const checked = document.querySelector(`input[name="q${q.id}"]:checked`); return checked ? Number(checked.value) : -1; });
+    const result = await api("/api/quiz/submit", { method: "POST", body: JSON.stringify({ answers }) });
+    $("quiz-result").textContent = `答對 ${result.correct} / ${result.total} 題，得分 ${result.score} 分！`;
+    await api("/api/records", { method: "POST", body: JSON.stringify({ learner: learner(), scenarioId: activeScenario.id, transcript: `小測驗答對 ${result.correct}/${result.total}`, score: result.score, mode: "quiz" }) });
+    completed.add("quiz"); updateProgress();
+  };
+}
+async function loadRecords() {
+  const list = await api("/api/records");
+  $("record-list").innerHTML = list.length ? `<div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-slate-500 border-b"><th class="py-3">學習者</th><th>項目</th><th>模式</th><th>分數</th><th>時間</th></tr></thead><tbody>${list.map(r => `<tr class="border-b"><td class="py-3">${escapeHtml(r.learner)}</td><td>${escapeHtml((scenarios.find(s => s.id === r.scenarioId) || {}).title || "練習")}</td><td>${r.mode === "quiz" ? "測驗" : "口說"}</td><td>${r.score}</td><td>${new Date(r.createdAt).toLocaleString("zh-TW")}</td></tr>`).join("")}</tbody></table></div>` : "目前還沒有紀錄，完成一次練習後就會顯示。";
+}
+async function loadRank() {
+  const list = await api("/api/leaderboard");
+  $("rank-list").innerHTML = list.length ? list.map((r, i) => `<div class="flex justify-between items-center border-b py-4"><div><span class="inline-flex w-8 h-8 items-center justify-center rounded-full bg-teal-100 text-teal-800 font-bold mr-3">${i + 1}</span><span class="font-semibold">${escapeHtml(r.learner)}</span><span class="text-sm text-slate-500 ml-2">${r.practices} 次練習</span></div><span class="font-bold text-teal-700">${r.points} 分</span></div>`).join("") : "完成練習後，就能登上排行榜。";
+}
+document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", async () => {
+  document.querySelectorAll(".tab").forEach(b => b.className = "tab rounded-full px-5 py-2 bg-white text-slate-600 border");
+  btn.className = "tab rounded-full px-5 py-2 bg-teal-700 text-white";
+  document.querySelectorAll(".view").forEach(v => v.classList.add("hidden")); $(btn.dataset.tab).classList.remove("hidden");
+  if (btn.dataset.tab === "records") await loadRecords();
+  if (btn.dataset.tab === "rank") await loadRank();
+}));
+loadScenarios().then(loadQuiz).catch(e => $("scenario-list").textContent = e.message);
+</script>
+</body>
+</html>
